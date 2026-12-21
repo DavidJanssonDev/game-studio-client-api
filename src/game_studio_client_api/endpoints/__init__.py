@@ -1,0 +1,1 @@
+"""Layer 3: endpoints described as data (a verb, a path and what comes back)."""
