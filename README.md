@@ -7,8 +7,8 @@ Generic building blocks for writing typed Python clients for game studios' web A
 ## What it gives you
 
 - An HTTP client on httpx with every HTTP method and a request hook
-- Endpoints written as data: `GET("/accounts/{puuid}", BASE_URL)` inside a dataclass
-- Typed results: an endpoint's type says what a call returns
+- Endpoints written as data: `GET(Region, Obj(Account), "/accounts/{puuid}", BASE_URL)` inside a dataclass
+- Typed results: an endpoint's type says what a call returns and which kind of route it accepts
 - A facade that attaches every endpoint in a dataclass to a studio core
 - Typed JSON (`JsonValue`) and helpers that check a field's type, so a changed API response fails with a clear message
 - One exception hierarchy (`GameApiError`, `TransportError`, `PayloadError`)
@@ -103,7 +103,7 @@ class Player:
 class PlayerEndpoints:
     BASE_URL: ClassVar[str] = "/players"
 
-    GetById: GetEndpoint[str, Player] = GET(Obj(Player), "/{player_id}", BASE_URL)
+    GetById: GetEndpoint[str, Player] = GET(str, Obj(Player), "/{player_id}", BASE_URL)
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,17 +124,23 @@ with HttpClient() as http:
 
 To add an endpoint, add a variable to a group. To add a group, add a dataclass and a variable for it in the root.
 
-### What an endpoint returns
+### Describing an endpoint
 
-The third part of `GET` says how the JSON becomes a result:
+```python
+GET(route_type, shape, path, base_url)
+```
 
-| Shape | Result | Use it when the response is |
-| --- | --- | --- |
-| `Obj(Player)` | `Player` | one JSON object |
-| `Objs(Player)` | `list[Player]` | an array of objects |
-| `Strs()` | `list[str]` | an array of strings |
+- **`route_type`** is the type of route the endpoint accepts (here `str`; for a studio with platforms and regions, `Region` or `Platform`). The type checker uses it to reject the wrong kind of route.
+- **`shape`** says how the JSON becomes a result:
 
-A model only needs a `from_payload(cls, data: JsonObject)` classmethod (the `FromPayload` Protocol).
+  | Shape | Result | Use it when the response is |
+  | --- | --- | --- |
+  | `Obj(Player)` | `Player` | one JSON object |
+  | `Objs(Player)` | `list[Player]` | an array of objects |
+  | `Strs()` | `list[str]` | an array of strings |
+
+  A model only needs a `from_payload(cls, data: JsonObject)` classmethod (the `FromPayload` Protocol).
+- **`path`** may contain `{name}` placeholders. `base_url` is put in front of it.
 
 ### Calling an endpoint
 

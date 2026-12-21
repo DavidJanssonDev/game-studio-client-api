@@ -44,18 +44,20 @@ class GetEndpoint[RouteT, ResultT](EndpointSpec[RouteT]):
         payload = self.core.get(route, fill_path(self.path, path_params), query)
         return self.shape.parse(payload)
 
+
 def GET[RouteT, ResultT](
+    route: type[RouteT],
     shape: ResponseShape[ResultT],
     path: str,
     base_url: str = "",
 ) -> GetEndpoint[RouteT, ResultT]:
-    """
-    Describe a GET endpoint. ``base_url`` is put in front of ``path``.
+    """Describe a GET endpoint. ``base_url`` is put in front of ``path``.
 
-    The route type is taken from the type you annotate the variable with:
+    ``route`` says which type of route the endpoint accepts. It is only used by
+    the type checker, so a call with the wrong kind of route is an error::
 
-        GetByPuuid: GetEndpoint[Region, Account] = GET(Obj(Account), "/by-puuid/{puuid}", BASE)
+        GetByPuuid: GetEndpoint[Region, Account] = GET(
+            Region, Obj(Account), "/by-puuid/{puuid}", BASE_URL
+        )
     """
     return GetEndpoint(shape=shape, path=f"{base_url}{path}")
-        
-        

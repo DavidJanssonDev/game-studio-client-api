@@ -22,7 +22,7 @@ class ApiFacade[RouteT, EndpointsT: EndpointGroup]:
         @dataclass(frozen=True, slots=True)
         class AccountEndpoints:
             BASE_URL: ClassVar[str] = "/account/v1"
-            GetById: GetEndpoint[str, Account] = GET(Obj(Account), "/{id}", BASE_URL)
+            GetById: GetEndpoint[str, Account] = GET(str, Obj(Account), "/{id}", BASE_URL)
 
         @dataclass(frozen=True, slots=True)
         class MyEndpoints:
