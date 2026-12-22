@@ -12,15 +12,15 @@ from game_studio_client_api import GET, ApiFacade, GetEndpoint, Obj, Objs, Strs
 class PlayerEndpoints:
     BASE_URL: ClassVar[str] = "/players"
 
-    GetById: GetEndpoint[str, Player] = GET(Obj(Player), "/{player_id}", BASE_URL)
-    GetAll: GetEndpoint[str, list[Player]] = GET(Objs(Player), "", BASE_URL)
+    GetById: GetEndpoint[str, Player] = GET(str, Obj(Player), "/{player_id}", BASE_URL)
+    GetAll: GetEndpoint[str, list[Player]] = GET(str, Objs(Player), "", BASE_URL)
 
 
 @dataclass(frozen=True, slots=True)
 class ItemEndpoints:
     BASE_URL: ClassVar[str] = "/items"
 
-    GetIds: GetEndpoint[str, list[str]] = GET(Strs(), "/ids", BASE_URL)
+    GetIds: GetEndpoint[str, list[str]] = GET(str, Strs(), "/ids", BASE_URL)
 
 
 @dataclass(frozen=True, slots=True)
