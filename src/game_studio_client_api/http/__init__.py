@@ -1,0 +1,1 @@
+"""Layer 1: the HTTP client. It knows nothing about any studio."""

@@ -1,11 +1,27 @@
+# =====================================
+#              IMPORTS
+# =====================================
+
 import re
 from collections.abc import Mapping
 from urllib.parse import quote
 
+# =====================================
+#              TYPES
+# =====================================
+
 # A value that can be put into a path, e.g. a PUUID or a match number.
 type PathValue = str | int
 
+# =====================================
+#              GENERALS
+# =====================================
+
 _PLACEHOLDER = re.compile(r"\{(\w+)\}")
+
+# =====================================
+#              METHODS
+# =====================================
 
 def fill_path(template: str, values: Mapping[str, PathValue]) -> str:
     """

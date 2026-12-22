@@ -1,6 +1,6 @@
 [project]
 name = "game-studio-client-api"
-version = "0.1.0"
+version = "0.3.0"
 description = "Generic building blocks for talking to game studios' web APIs"
 readme = "README.md"
 requires-python = ">=3.15"
@@ -11,6 +11,7 @@ dev = ["pytest", "ruff", "pyright"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100
@@ -19,7 +20,7 @@ line-length = 100
 select = ["E", "F", "I", "UP", "B", "ANN"]
 
 [tool.pyright]
-include = ["src", "tests"]
+include = ["src", "tests", "examples"]
 pythonVersion = "3.15"
 typeCheckingMode = "strict"
 venvPath = "."

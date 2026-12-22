@@ -14,6 +14,7 @@ class Item:
     def from_payload(cls, data: JsonObject) -> Self:
         return cls(name=get_str(data, "name"))
 
+
 def test_obj_builds_a_model() -> None:
     assert Obj(Item).parse({"name": "a"}) == Item("a")
 

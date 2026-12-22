@@ -1,25 +1,52 @@
+
+# =====================================
+#              IMPORTS
+# =====================================
+
+
 from collections.abc import Callable, Mapping
 from types import TracebackType
 from typing import Self, TypedDict, Unpack
 
 import httpx
 
-from ..http.exceptions import TransportError
+from ..exceptions import TransportError
 from ..http.method import HttpMethod
 from ..http.response import HttpResponse
 from ..json_types import JsonValue, QueryParams
 
+# =====================================
+#              TYPES
+# =====================================
+
 type RequestHook = Callable[[HttpMethod, str], None]
+
+# =====================================
+#              CLASSES
+# =====================================
 
 
 class RequestOptions(TypedDict, total=False):
+    """The optional keyword arguments shared by ``get``, ``post`` and the other helpers."""
+
     headers: Mapping[str, str] | None
     params: QueryParams | None
     json: JsonValue
 
 
 class HttpClient:
-    """Layer 1: a thin wrapper around httpx. Knows nothing about any studio."""
+    """Layer 1: a thin wrapper around httpx.
+
+    It sends requests and returns ``HttpResponse`` objects. It never raises
+    for error status codes (that is the studio core's job), only for network
+    failures.
+
+    Args:
+        timeout: Seconds to wait for a response.
+        client: A ready-made ``httpx.Client``. Tests pass one with a mock transport.
+        on_request: A function called before every request, useful for logging
+            or showing progress.
+    """
 
     def __init__(
         self,
@@ -40,6 +67,12 @@ class HttpClient:
         params: QueryParams | None = None,
         json: JsonValue = None,
     ) -> HttpResponse:
+        """
+        Send one request and return the response.
+
+        Raises:
+            TransportError: If no response was received (timeout, connection error...).
+        """
         if self._on_request is not None:
             self._on_request(method, url)
 
@@ -58,6 +91,7 @@ class HttpClient:
 
     @staticmethod
     def _parse_payload(response: httpx.Response) -> JsonValue:
+        """JSON if the body is JSON, the raw text if not, None if it is empty."""
         if not response.content:
             return None
         try:
@@ -65,6 +99,12 @@ class HttpClient:
         except ValueError:
             return response.text
         return payload
+
+    # =============================================================================
+    #                              HTTP METHODS
+    #  # One short helper per HTTP method, so callers can write ``http.get(url)``.
+    # =============================================================================
+
 
     def get(self, url: str, **options: Unpack[RequestOptions]) -> HttpResponse:
         return self.request(HttpMethod.GET, url, **options)
@@ -88,6 +128,7 @@ class HttpClient:
         return self.request(HttpMethod.OPTIONS, url, **options)
 
     def close(self) -> None:
+        """Close the underlying connection pool."""
         self._client.close()
 
     def __enter__(self) -> Self:

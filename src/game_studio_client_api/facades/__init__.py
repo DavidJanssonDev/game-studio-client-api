@@ -1,0 +1,1 @@
+"""Layer 4: the facade that pairs routing with return values and makes them callable."""
